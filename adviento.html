@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de adviento · Para mi mahita</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#f9e2a8;--g2:#c9974a;--cream:#fff3ea;--ink:#5b2a3c;--rose:#ff8fab;--wax:#9b1d40}
+*{box-sizing:border-box}
+html{background:#102330}
+body{margin:0;min-height:100vh;font-family:"Cormorant Garamond",Georgia,serif;color:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse 90% 40% at 50% 0,#4a1f55 0,transparent 70%),radial-gradient(ellipse 90% 35% at 50% 100%,#b9456f 0,transparent 75%),linear-gradient(#1b0f2b,#34193f 55%,#52234f);background-attachment:fixed}
+body.lock{overflow:hidden;height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hand{font-family:"Caveat",cursive}
+#lights{position:fixed;top:0;left:0;width:100%;height:64px;z-index:5;pointer-events:none}
+#lights svg{position:absolute;inset:0}#lights path{fill:none;stroke:#8a6a5a;stroke-width:1.4}
+#lights i,.cell::after{position:absolute;width:10px;height:14px;margin-left:-5px;border-radius:50% 50% 60% 60%;background:#ffd36e;box-shadow:0 0 14px 5px rgba(255,211,122,.7);animation:tw 2.8s ease-in-out infinite}
+@keyframes tw{50%{opacity:.5;box-shadow:0 0 6px 2px rgba(255,211,122,.45)}}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.fh{position:absolute;bottom:-40px;color:var(--rose);opacity:0;animation:rise linear forwards}
+@keyframes rise{10%{opacity:.5}to{transform:translateY(-112vh) rotate(35deg);opacity:0}}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:30;transition:opacity .9s,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden}
+#sky{position:absolute;inset:0}
+#itxt{position:absolute;left:0;right:0;bottom:14vh;text-align:center;padding:0 20px;pointer-events:none;transition:opacity .7s}
+#ih{margin:0;font-size:34px;animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+#ititle{display:none;margin:0;font-size:clamp(52px,15vw,88px);line-height:1}
+.eyebrow{font:300 11px/1 "Jost",system-ui,sans-serif;letter-spacing:.45em;text-transform:uppercase;color:var(--g2);margin-bottom:12px}
+#itxt .eyebrow{display:none}#itxt.on .eyebrow{display:block;animation:pop 1s both}
+#itxt.on #ititle{display:block}#itxt.on #ih{display:none}#itxt.out{opacity:0}
+.write{display:inline-block;clip-path:inset(0 100% 0 0)}
+.on .write{animation:wipe 2.2s .3s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes pop{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.foil{background:linear-gradient(180deg,#fff3cf 0,#f1cd82 45%,#b98338 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(255,200,120,.35))}
+
+/* calendario */
+#app{opacity:0;transition:opacity 1.2s;position:relative;z-index:2}
+body.ready #app{opacity:1}
+header{text-align:center;padding:88px 20px 20px}
+header h1{font:700 clamp(62px,19vw,104px)/.88 "Caveat",cursive;margin:6px 0 10px}
+.sub{font:italic 500 clamp(19px,5vw,23px)/1.3 "Cormorant Garamond",serif;color:#f1d9e2;margin:0}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;max-width:320px;color:var(--g2);font-size:12px}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--g2))}.orn::after{transform:scaleX(-1)}
+.stats{font:300 11px/1.6 "Jost",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#d9bfa0;margin-top:10px}
+#cal{display:grid;grid-template-columns:repeat(3,1fr);max-width:640px;margin:10px auto 0;padding:0 12px 140px}
+@media(min-width:720px){#cal{grid-template-columns:repeat(4,1fr);max-width:900px}}
+.cell{position:relative;padding:38px 9px 14px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;opacity:0}
+body.ready .cell{animation:drop .9s cubic-bezier(.3,1.35,.5,1) both;animation-delay:calc(var(--n)*55ms + .5s)}
+@keyframes drop{from{opacity:0;transform:translateY(-46px)}to{opacity:1}}
+.cell::before{content:"";position:absolute;left:0;right:0;top:0;height:26px;border-bottom:1.6px solid #9a7a62;border-radius:0 0 50% 50%/0 0 100% 100%}
+.cell::after{content:"";left:0;top:-6px;animation-delay:calc(var(--n)*.37s)}
+.hangr{position:relative;rotate:var(--r);transform-origin:50% -16px;animation:sway 6s ease-in-out infinite;animation-delay:calc(var(--n)*-.8s)}
+@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+.hangr::before{content:"";position:absolute;left:50%;top:-24px;width:11px;height:27px;margin-left:-5px;border-radius:2px;background:linear-gradient(90deg,#d9aa6c,#b98342);z-index:3;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.env{position:relative;aspect-ratio:1.36;border-radius:3px;background:
+  linear-gradient(to top right,transparent 49.3%,#0000001c 49.6% 50.4%,transparent 50.7%) 0 0/50% 100% no-repeat,
+  linear-gradient(to top left,transparent 49.3%,#0000001c 49.6% 50.4%,transparent 50.7%) 100% 0/50% 100% no-repeat,
+  linear-gradient(160deg,#fff9ef,#efdfca);box-shadow:0 12px 22px rgba(0,0,0,.45),inset 0 0 0 1px #ffffff55;transition:filter .5s}
+.flap{position:absolute;left:0;right:0;top:0;height:57%;background:linear-gradient(#f7e8d4,#e8d3b8);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .7s}
+.seal{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:52% 48% 50% 50%/50% 52% 48% 50%;
+  background:radial-gradient(circle at 34% 28%,#d45577,var(--wax) 68%,#5e0f27);box-shadow:0 3px 7px rgba(0,0,0,.55),inset 0 0 0 2px #ffffff1c;
+  font:700 22px/1 "Cormorant Garamond",serif;color:#ffe7b8;display:grid;place-items:center;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.cell[data-s=locked] .env{filter:saturate(.3) brightness(.5)}
+.cell[data-s=locked]{cursor:default}
+.cell[data-s=new] .env{box-shadow:0 0 0 1.5px var(--g2),0 0 26px 5px rgba(255,205,120,.5),0 12px 22px rgba(0,0,0,.45);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 1.5px var(--g1),0 0 36px 9px rgba(255,205,120,.65),0 12px 22px rgba(0,0,0,.45)}}
+.cell[data-s=read] .flap{transform:scaleY(-1)}
+.cell[data-s=read] .seal{background:none;box-shadow:none;font-size:0}
+.cell[data-s=read] .seal::after{content:"♥";font-size:30px;color:#d4476f}
+.cell.today .hangr .env::after{content:"hoy";position:absolute;right:-8px;top:-12px;font:700 20px/1 "Caveat",cursive;background:var(--g1);color:var(--ink);padding:1px 10px 3px;border-radius:99px;rotate:8deg;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.cell.nope .hangr{animation:nope .5s}
+@keyframes nope{20%,60%{transform:translateX(-5px) rotate(-2deg)}40%,80%{transform:translateX(5px) rotate(2deg)}}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:40;background:#fff3ea;color:var(--ink);font:700 24px/1.1 "Caveat",cursive;padding:10px 22px;border-radius:99px;box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.4s;text-align:center;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* carta */
+#modal{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:20px 16px;background:rgba(18,8,28,.78);backdrop-filter:blur(8px)}
+#modal.show{display:flex;animation:fade .4s}@keyframes fade{from{opacity:0}}
+#x{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:26;font:500 24px "Caveat",cursive;color:var(--cream);background:#ffffff1a;border:2px solid var(--rose);border-radius:99px;padding:3px 16px;cursor:pointer;display:none}
+#modal.show~#x{display:block}
+.letter{position:relative;width:min(100%,500px);max-height:100%;overflow:auto;text-align:left;color:var(--ink);padding:34px 26px 34px;border-radius:3px;
+  background:repeating-linear-gradient(transparent 0 31px,#f0d9dc 31px 32px) 0 18px,#fffaf0;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.letter::before{content:"";position:absolute;top:-1px;left:50%;width:92px;height:22px;margin-left:-46px;background:rgba(255,211,110,.8);transform:rotate(-3deg)}
+#modal.show .letter{animation:unfold 1.2s cubic-bezier(.4,0,.2,1) both}
+@keyframes unfold{from{clip-path:inset(0 0 100% 0);transform:translateY(40px)}to{clip-path:inset(0)}}
+.dt{font:400 11px/1 "Jost",system-ui,sans-serif;letter-spacing:.38em;text-transform:uppercase;color:#a67c52;margin-bottom:8px}
+.letter h2{font:700 clamp(40px,10vw,52px)/1 "Caveat",cursive;color:#b8456a;margin:0 0 6px}
+.letter p{font-size:clamp(20px,4.8vw,23px);line-height:32px;margin:0}
+.letter mark{color:var(--ink);background:linear-gradient(transparent 50%,#ffd36e 50%) no-repeat 0 0/0% 100%;font-style:italic;font-weight:600;padding:0 2px;animation:hl 1s 1.6s forwards}
+@keyframes hl{to{background-size:100% 100%}}
+.letter .l>*{opacity:0;animation:pop .9s both;animation-delay:calc(var(--i)*.6s + 1s)}
+.hang{position:relative;float:right;width:min(36vw,150px);margin:-8px -4px 10px 14px;padding:8px 8px 6px;background:#fffdf8;box-shadow:0 10px 20px rgba(60,20,40,.35);rotate:3deg}
+.hang::after{content:"";position:absolute;left:50%;top:-9px;width:13px;height:20px;margin-left:-6px;background:#d9a96a;border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.hang .ph{aspect-ratio:1/1.1;background:#f1a9bd;overflow:hidden}
+.hang img,.hang video{width:100%;height:100%;object-fit:cover;display:block;animation:dev 2.8s 1.2s both}
+@keyframes dev{from{filter:blur(14px) brightness(1.9) saturate(0)}to{filter:none}}
+.hang span{display:block;margin-top:5px;font:500 21px/1 "Caveat",cursive}
+.disc{display:block;width:104px;height:104px;border-radius:50%;margin:12px auto 4px;border:0;cursor:pointer;position:relative;
+  background:radial-gradient(circle,#150a1c 0 28%,transparent 29%),repeating-radial-gradient(circle,#2a1636 0 3px,#150a1c 4px 6px);box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.disc::after{content:"♥";position:absolute;inset:34px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:18px}
+.disc.play{animation:spin 3.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.sig{font:700 38px/1 "Caveat",cursive;color:#b8456a;text-align:right;margin-top:14px}
+button:focus-visible{outline:3px solid var(--g1);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media(max-width:600px){
+  header{padding:76px 16px 16px}
+  header h1{font-size:clamp(54px,16vw,76px)}
+  .sub{font-size:19px}
+  .stats{font-size:10px;letter-spacing:.2em}
+  #cal{max-width:430px;padding:0 8px calc(145px + env(safe-area-inset-bottom,0px))}
+  .cell{padding:34px 5px 12px}
+  .seal{width:38px;height:38px;margin:-19px 0 0 -19px}
+  #modal{align-items:flex-start;padding:calc(54px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+  .letter{width:100%;max-width:500px;max-height:100%;max-height:calc(100dvh - 66px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:30px 20px 26px}
+  #x{top:calc(8px + env(safe-area-inset-top,0px));right:12px;padding:4px 15px;min-height:40px}
+  .letter p{font-size:20px;line-height:1.45}
+  .hang{width:min(36vw,130px);margin:0 0 9px 12px}
+  .disc{width:92px;height:92px}
+  .disc::after{inset:30px}
+}
+@media(max-width:360px){
+  #cal{padding-left:4px;padding-right:4px}
+  .cell{padding-left:3px;padding-right:3px}
+  .env{aspect-ratio:1.25}
+  .letter{padding-left:16px;padding-right:16px}
+}
+
+/* ===== NAVIDAD: paisaje nevado ===== */
+body{background:radial-gradient(ellipse 90% 40% at 50% 0,#315363 0,transparent 70%),radial-gradient(ellipse 90% 35% at 50% 100%,#76515f 0,transparent 75%),linear-gradient(#102330,#1c3c45 55%,#354d48);background-attachment:fixed}
+#lights path{stroke:#3f7d5b;stroke-width:2.2}
+#lights i{background:var(--c,#ffd36e);box-shadow:0 0 14px 5px var(--c,#ffd36e)}
+.cell::after{background:var(--c,#ffd36e);box-shadow:0 0 14px 5px var(--c,#ffd36e)}
+@keyframes tw{50%{opacity:.4;transform:scale(.85)}}
+.cell::before{border-bottom:2.4px solid #3f7d5b}
+.cell:nth-child(even) .seal{background:radial-gradient(circle at 34% 28%,#48a577,#1b5a41 68%,#0d3322)}
+#snow{position:fixed;inset:0;z-index:31;pointer-events:none}
+.mound{position:fixed;left:-10%;right:-10%;bottom:-40px;height:110px;z-index:3;pointer-events:none;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#314f4b,#203b3d);box-shadow:0 -10px 40px rgba(90,160,140,.18);opacity:.96}
+#intro{background:linear-gradient(#0c1330 0%,#1d2255 42%,#4b3a86 66%,#c4608a 100%)}
+.moon{position:absolute;top:11vh;left:14vw;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffdf2,#f3e7bd 70%);box-shadow:0 0 36px 14px rgba(255,244,200,.35)}
+#land{position:absolute;left:0;bottom:0;width:100%;height:62vh}
+#hsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hsvg.done{filter:drop-shadow(0 0 10px rgba(255,143,171,.85))}
+#tip{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe8a8 40%,transparent 70%);opacity:0;pointer-events:none}
+#ih{position:absolute;left:0;right:0;bottom:4.5vh;margin:0;text-align:center;font-size:34px;color:#fff;text-shadow:0 0 14px rgba(160,190,255,.9);z-index:2;transition:opacity .5s}
+#itxt{bottom:auto;top:15vh;z-index:2}
+#itxt.on #ih{display:block}
+#ititle{color:#fff;text-shadow:0 0 22px rgba(170,200,255,.9),0 3px 0 #8ea4e0;filter:none}
+#itxt .eyebrow{color:#ffd9a0}
+
+#intro{background:linear-gradient(#0b1b2a 0%,#142e3c 28%,#22505a 52%,#456b69 70%,#b77777 100%)}
+.aur{position:absolute;left:-25%;width:150%;height:34vh;filter:blur(34px);pointer-events:none;animation:aur 14s ease-in-out infinite alternate}
+.a1{top:14vh;background:radial-gradient(ellipse 50% 50% at 40% 50%,rgba(110,255,200,.16),transparent 70%);transform:rotate(-7deg)}
+.a2{top:22vh;background:radial-gradient(ellipse 45% 50% at 62% 50%,rgba(190,120,255,.17),transparent 70%);transform:rotate(5deg);animation-delay:-6s}
+@keyframes aur{to{transform:translateX(7%) rotate(-3deg);opacity:.55}}
+.cl{position:absolute;border-radius:50%;background:rgba(160,170,240,.13);filter:blur(16px);pointer-events:none}
+.c1{top:14vh;left:2vw;width:46vw;height:5vh}.c2{top:26vh;right:-8vw;width:56vw;height:6vh}
+.moon{box-shadow:0 0 30px 10px rgba(255,244,200,.4),0 0 120px 50px rgba(255,235,190,.16)}
+.smk{transform-box:fill-box;transform-origin:center;animation:smk 4.5s ease-out infinite;opacity:0}.s2{animation-delay:1.5s}.s3{animation-delay:3s}
+@keyframes smk{0%{transform:translate(0,0) scale(.5);opacity:.55}100%{transform:translate(9px,-26px) scale(3);opacity:0}}
+.spk{animation:spk 3s ease-in-out infinite}@keyframes spk{50%{opacity:.1}}
+#ini{position:absolute;z-index:3;transform:translate(-50%,-50%);font-family:"Caveat",cursive;font-weight:700;line-height:1;white-space:nowrap;color:#a3365f;text-shadow:0 1px 0 #fff,0 0 16px rgba(255,255,255,.95);clip-path:inset(0 100% 0 0);animation:wipe 1.7s .2s cubic-bezier(.5,0,.3,1) forwards;pointer-events:none}
+#hsvg{z-index:2}
+.xl{animation:xl 2.4s ease-in-out infinite}@keyframes xl{50%{opacity:.3}}
+#land{height:max(62vh,55vw);-webkit-mask-image:linear-gradient(transparent 0,#000 20%);mask-image:linear-gradient(transparent 0,#000 20%)}
+@media (min-aspect-ratio:13/10){#itxt{left:5vw;right:auto;width:42vw;top:7vh;text-align:left;padding:0}#ititle{font-size:clamp(46px,5.4vw,88px)}.moon{left:auto;right:9vw;top:8vh}}
+
+/* calendario en forma de árbol */
+#cal{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,500px);max-width:500px;isolation:isolate;padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+#cal::before,#cal::after{display:none}
+.tree-art{position:absolute;z-index:-1;left:0;right:0;top:58px;bottom:132px;pointer-events:none;overflow:visible}
+.tree-art svg{display:block;width:100%;height:100%;overflow:visible}
+.tree-art .garland{fill:none;stroke:#e9c16d;stroke-width:3;stroke-linecap:round;opacity:.66}
+.tree-art .bulb{fill:#ffe6a0;filter:drop-shadow(0 0 4px #ffd36e);transform-box:fill-box;transform-origin:center;animation:tw 2.8s ease-in-out infinite}
+.tree-art .bulb:nth-of-type(2n){animation-delay:-1.3s}
+.tree-topper{height:68px;display:grid;place-items:center}
+.tree-row{position:relative;display:flex;align-items:center;justify-content:space-around;width:min(var(--w),100%);height:62px}
+.tree-row .cell{flex:0 0 50px;width:50px;height:56px;padding:2px;display:grid;place-items:center}
+.tree-row .cell::before,.tree-row .cell::after{display:none}
+.tree-row .hangr{width:38px;rotate:0deg;transform-origin:center;animation:sway 5s ease-in-out infinite;animation-delay:calc(var(--n)*-.4s)}
+.tree-row .hangr::before,.tree-row .flap{display:none}
+.tree-row .env{width:34px;height:34px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff5d5 0,var(--c) 35%,#381b39 100%);box-shadow:inset -3px -4px 7px #160e2a99,0 3px 7px #08071899;transition:filter .3s}
+.tree-row .seal{inset:0;width:100%;height:100%;margin:0;border:1px solid #fff8;box-shadow:inset 0 0 0 1px #ffffff18;font-size:16px;color:#fff4d5}
+.tree-row .cell[data-s=locked] .env{filter:grayscale(.8) brightness(.48)}
+.tree-row .cell[data-s=new] .env{box-shadow:0 0 0 1px #ffe4a3,0 0 11px 2px #ffd36e77,inset -3px -4px 7px #160e2a99;animation:baubleGlow 2.4s ease-in-out infinite}
+@keyframes baubleGlow{50%{box-shadow:0 0 0 1px #fff3c8,0 0 15px 4px #ffd36eaa,inset -3px -4px 7px #160e2a99}}
+.tree-row .cell[data-s=read] .seal::after{font-size:19px;color:#fff4d5;text-shadow:0 1px 5px #341437}
+.tree-row .cell.today .hangr .env::after{right:-8px;top:-9px;font-size:15px;padding:1px 7px 2px}
+.tree-row .cell.nope .hangr{animation:nope .5s}
+.tree-topper .cell{width:72px;height:68px;padding:0;display:grid;place-items:center}
+.tree-topper .cell::before,.tree-topper .cell::after{display:none}
+.star{display:grid;place-items:center;width:66px;height:66px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 94%,50% 73%,21% 94%,32% 57%,2% 35%,39% 35%);
+  background:radial-gradient(circle at 40% 32%,#fff8d8,#ffd36e 52%,#b98338);color:#623c3b;font:700 19px/1 "Cormorant Garamond",serif;filter:drop-shadow(0 0 12px #ffd36e99);transition:filter .3s}
+.tree-topper .cell[data-s=locked] .star{filter:saturate(.45) brightness(.68) drop-shadow(0 0 7px #ffd36e66)}
+.tree-topper .cell[data-s=new] .star{animation:starGlow 2.2s ease-in-out infinite}
+@keyframes starGlow{50%{filter:drop-shadow(0 0 20px #fff0a8)}}
+.tree-topper .cell.nope{animation:nope .5s}
+.gift-row{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:min(100%,360px);height:80px}
+.gift-row .cell{flex:0 0 58px;width:58px;height:72px;padding:3px;display:grid;place-items:end center}
+.gift-wrap{position:relative;display:block;width:54px;height:56px}
+.gift-box{position:absolute;left:6px;bottom:2px;width:42px;height:31px;border-radius:3px;background:linear-gradient(135deg,#fff0cf,var(--c) 38%,#52243f);box-shadow:inset -4px -5px 8px #170e2a99,0 5px 9px #08071899}
+.gift-box::after{content:"";position:absolute;left:17px;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#f5d48a,#fff0bd,#d7a64e)}
+.gift-lid{position:absolute;left:2px;bottom:30px;width:50px;height:9px;border-radius:3px;background:linear-gradient(135deg,#fff0cf,var(--c) 65%);box-shadow:0 2px 5px #08071899}
+.gift-lid::after{content:"";position:absolute;left:21px;top:0;bottom:0;width:8px;background:#f5d48a}
+.gift-bow{position:absolute;left:17px;top:5px;width:20px;height:12px}
+.gift-bow::before,.gift-bow::after{content:"";position:absolute;top:0;width:10px;height:8px;border:3px solid #ffe9ad;border-radius:100% 100% 30% 100%}
+.gift-bow::before{left:0;transform:rotate(24deg)}
+.gift-bow::after{right:0;transform:scaleX(-1) rotate(24deg)}
+.gift-number{position:absolute;z-index:1;left:0;right:0;bottom:7px;text-align:center;color:#fff4d5;font:700 18px/1 "Cormorant Garamond",serif;text-shadow:0 1px 3px #24162a}
+.gift-row .cell[data-s=locked] .gift-wrap{filter:grayscale(.8) brightness(.48)}
+.gift-row .cell[data-s=new] .gift-box{animation:giftGlow 2.4s ease-in-out infinite}
+@keyframes giftGlow{50%{filter:drop-shadow(0 0 8px #ffe4a3)}}
+.gift-row .cell[data-s=read] .gift-number{font-size:0}
+.gift-row .cell[data-s=read] .gift-number::after{content:"♥";font-size:21px;color:#fff4d5}
+.gift-row .cell.today .gift-wrap::after{content:"hoy";position:absolute;right:-8px;top:5px;z-index:2;font:700 15px/1 "Caveat",cursive;background:var(--g1);color:var(--ink);padding:1px 7px 2px;border-radius:99px;rotate:8deg}
+.tree-row,.gift-row{flex-shrink:0}
+#cal{flex-direction:column-reverse}
+@media(max-width:600px){#cal{max-width:430px;padding:0 8px calc(150px + env(safe-area-inset-bottom,0px))}.tree-row{height:58px}.tree-topper{height:62px}}
+@media(max-width:360px){.tree-row .cell{flex-basis:44px;width:44px}.tree-row .hangr{width:34px}.tree-row .env{width:30px;height:30px}.tree-row .seal{font-size:14px}}
+</style>
+</head>
+<body class="lock">
+<div id="lights" aria-hidden="true"></div>
+<div id="hearts" aria-hidden="true"></div>
+
+<div id="intro">
+  <div class="moon"></div>
+  <div class="aur a1"></div><div class="aur a2"></div><div class="cl c1"></div><div class="cl c2"></div>
+  <svg id="land" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <filter id="b1" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".7"/></filter>
+      <filter id="b2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8"/></filter>
+      <filter id="b3" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5aa8"/><stop offset=".6" stop-color="#3a3a86"/><stop offset="1" stop-color="#2a2a6a"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d86c8"/><stop offset="1" stop-color="#4b4f9a"/></linearGradient>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6def6"/><stop offset=".5" stop-color="#a9b8e4"/><stop offset="1" stop-color="#8795cf"/></linearGradient>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9ff"/><stop offset=".55" stop-color="#dbe4fa"/><stop offset="1" stop-color="#b3c3ee"/></linearGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#ffd36e" stop-opacity=".95"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M0 118C35 92 70 78 108 98 148 120 170 66 216 80 262 94 290 114 330 90 360 72 386 82 400 90V300H0Z" fill="url(#m1)" filter="url(#b2)" opacity=".95"/>
+    <path d="M0 140C50 116 92 126 142 110 192 94 240 128 300 114 340 105 375 111 400 102V300H0Z" fill="url(#m2)" filter="url(#b1)"/>
+    <path d="M0 140C50 116 92 126 142 110 192 94 240 128 300 114 340 105 375 111 400 102" fill="none" stroke="#c9d2ff" stroke-opacity=".35" stroke-width="1.6" filter="url(#b1)"/>
+    <g id="far" filter="url(#b1)" opacity=".8"></g>
+    <ellipse cx="200" cy="136" rx="250" ry="14" fill="#cfd8ff" opacity=".22" filter="url(#b3)"/>
+    <path d="M0 152C60 128 120 132 180 142 240 152 300 124 400 126V300H0Z" fill="url(#h1)"/>
+    <path d="M0 152C60 128 120 132 180 142 240 152 300 124 400 126" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" filter="url(#b1)"/>
+    <ellipse cx="222" cy="152" rx="46" ry="8" fill="#ffc86a" opacity=".38" filter="url(#b3)"/>
+    <g id="mid"></g>
+    <g id="cabin" transform="translate(222 152) scale(1.18)">
+      <ellipse cx="0" cy="3" rx="46" ry="8" fill="#ffc86a" opacity=".42" filter="url(#b3)"/>
+      <circle cx="-4" cy="-14" r="32" fill="url(#gl)" opacity=".7"/>
+      <ellipse cx="3" cy="1.5" rx="30" ry="3" fill="#5f6fb0" opacity=".5" filter="url(#b1)"/>
+      <path d="M-4 1C-5 7 -11 12 -16 20" fill="none" stroke="#8fa3dc" stroke-opacity=".28" stroke-width="4" stroke-linecap="round" filter="url(#b2)"/>
+      <rect x="-22" y="-26" width="44" height="26" rx="1.5" fill="#86444f"/>
+      <g stroke="#5a2a36" stroke-width=".7" opacity=".75" fill="none"><path d="M-22 -21 H22" /><path d="M-22 -16 H22" /><path d="M-22 -11 H22" /><path d="M-22 -6 H22" /><path d="M-22 -1 H22" /></g>
+      <g fill="#a35f68"><ellipse cx="-22" cy="-23.5" rx="1.7" ry="2.5"/><ellipse cx="22" cy="-23.5" rx="1.7" ry="2.5"/><ellipse cx="-22" cy="-18.5" rx="1.7" ry="2.5"/><ellipse cx="22" cy="-18.5" rx="1.7" ry="2.5"/><ellipse cx="-22" cy="-13.5" rx="1.7" ry="2.5"/><ellipse cx="22" cy="-13.5" rx="1.7" ry="2.5"/><ellipse cx="-22" cy="-8.5" rx="1.7" ry="2.5"/><ellipse cx="22" cy="-8.5" rx="1.7" ry="2.5"/><ellipse cx="-22" cy="-3.5" rx="1.7" ry="2.5"/><ellipse cx="22" cy="-3.5" rx="1.7" ry="2.5"/></g>
+      <path d="M-30 -22.5L0 -47 30 -22.5 24 -21 0 -41 -24 -21Z" fill="#2b2352"/>
+      <path d="M-30 -22.3C-21 -31 -10 -39 0 -48.5 10 -39 21 -31 30 -22.3 27.5 -23 26.5 -20 23.5 -21.8 21 -23.5 19.5 -20.5 16.5 -22.5 13.5 -24.5 11.5 -21 8.5 -23.3 5 -25.5 2.5 -23 0 -25 -2.5 -23 -5 -25.5 -8.5 -23.3 -11.5 -21 -13.5 -24.5 -16.5 -22.5 -19.5 -20.5 -21 -23.5 -23.5 -21.8 -26.5 -20 -27.5 -23Z" fill="#f7f9ff"/>
+      <path d="M-30 -22.3C-21 -31 -10 -39 0 -48.5" fill="none" stroke="#fff" stroke-width="1"/>
+      <g fill="#dfe9ff" opacity=".9" transform="translate(0 .6)"><path d="M-21 -23 l1.1 0 l-.55 3 Z"/><path d="M-15 -23 l1.1 0 l-.55 2 Z"/><path d="M-9 -23 l1.1 0 l-.55 4 Z"/><path d="M-3 -23 l1.1 0 l-.55 2 Z"/><path d="M3 -23 l1.1 0 l-.55 3 Z"/><path d="M9 -23 l1.1 0 l-.55 2 Z"/><path d="M15 -23 l1.1 0 l-.55 3 Z"/><path d="M21 -23 l1.1 0 l-.55 2 Z"/></g>
+      <circle cx="0" cy="-33" r="3.4" fill="#ffd36e"/><path d="M-3.4 -33H3.4M0 -36.4V-29.6" stroke="#3a2330" stroke-width=".7"/><circle cx="0" cy="-33" r="3.4" fill="none" stroke="#3a2330" stroke-width=".9"/>
+      <rect x="11" y="-47" width="7.5" height="15" fill="#5b4a66"/><path d="M11 -43H18.5M11 -39H18.5M14.7 -47V-43M14.7 -39V-35" stroke="#43344f" stroke-width=".6"/>
+      <path d="M9.8 -47C10 -50 12 -50.5 14.7 -50.5 17.5 -50.5 19.5 -50 19.7 -47 17 -47.8 12.5 -47.8 9.8 -47Z" fill="#f7f9ff"/>
+      <rect x="-19" y="-20" width="9" height="9" rx=".8" fill="#ffd98a" stroke="#3a2330" stroke-width="1"/><path d="M-14.5 -20V-11M-19 -15.5H-10" stroke="#3a2330" stroke-width=".7"/><rect x="-19" y="-20" width="9" height="3" fill="#e8942e" opacity=".55"/>
+      <rect x="-20" y="-11" width="11" height="2.2" rx="1.1" fill="#f7f9ff"/>
+      <path d="M-6 0V-9.5C-6 -16.5 4 -16.5 4 -9.5V0Z" fill="#3e2230"/><path d="M-6 0V-9.5C-6 -16.5 4 -16.5 4 -9.5V0Z" fill="none" stroke="#ffc86a" stroke-width=".6" opacity=".7"/><circle cx="2.2" cy="-6" r=".6" fill="#ffd36e"/>
+      <circle cx="-1" cy="-9.5" r="3" fill="none" stroke="#2f7d52" stroke-width="1.5"/><circle cx="-2.6" cy="-11" r=".6" fill="#ff5a5a"/><circle cx="-.2" cy="-12.3" r=".6" fill="#ff5a5a"/><path d="M-1 -6.4l-1.6 1.8 1.6-.7 1.6.7z" fill="#e63b53"/>
+      <rect x="8" y="-20" width="10" height="9" rx=".8" fill="#ffd98a" stroke="#3a2330" stroke-width="1"/><path d="M13 -20V-11M8 -15.5H18" stroke="#3a2330" stroke-width=".7"/><rect x="8" y="-20" width="10" height="3" fill="#e8942e" opacity=".55"/>
+      <rect x="7" y="-11" width="12" height="2.2" rx="1.1" fill="#f7f9ff"/>
+      <g><circle class="xl" cx="-24" cy="-21.6" r="1.05" fill="#ff5a5a" style="animation-delay:0.0s"/><circle class="xl" cx="-18" cy="-21.6" r="1.05" fill="#ffd36e" style="animation-delay:0.3s"/><circle class="xl" cx="-12" cy="-21.6" r="1.05" fill="#6fe08f" style="animation-delay:0.6s"/><circle class="xl" cx="-6" cy="-21.6" r="1.05" fill="#7ab8ff" style="animation-delay:0.9s"/><circle class="xl" cx="0" cy="-21.6" r="1.05" fill="#ff9ad0" style="animation-delay:1.2s"/><circle class="xl" cx="6" cy="-21.6" r="1.05" fill="#ff5a5a" style="animation-delay:1.5s"/><circle class="xl" cx="12" cy="-21.6" r="1.05" fill="#ffd36e" style="animation-delay:1.8s"/><circle class="xl" cx="18" cy="-21.6" r="1.05" fill="#6fe08f" style="animation-delay:2.1s"/><circle class="xl" cx="24" cy="-21.6" r="1.05" fill="#7ab8ff" style="animation-delay:2.4s"/></g>
+      <circle class="smk" cx="15" cy="-51" r="2.2" fill="#e6ecff"/><circle class="smk s2" cx="15" cy="-51" r="2.2" fill="#e6ecff"/><circle class="smk s3" cx="15" cy="-51" r="2.2" fill="#e6ecff"/>
+      <g transform="translate(38 1)"><ellipse cx="0" cy="1" rx="5" ry="1.2" fill="#6f7fc0" opacity=".45"/><circle cy="-3.4" r="3.8" fill="#f2f6ff"/><circle cy="-8.6" r="2.7" fill="#fff"/><path d="M-2.6 -6.4Q0 -5 2.6 -6.4" stroke="#e63b53" stroke-width="1.2" fill="none"/><path d="M0 -8.6l3 .6-3 .6z" fill="#f08a2a"/><circle cx="-.9" cy="-9.2" r=".3" fill="#222"/><circle cx=".9" cy="-9.2" r=".3" fill="#222"/></g>
+    </g>
+    <path d="M0 186C70 168 150 176 220 186 290 196 350 178 400 172V300H0Z" fill="url(#fg)"/>
+    <path d="M0 232C80 214 170 240 260 226 320 217 360 230 400 224V300H0Z" fill="#8fa3dc" opacity=".28" filter="url(#b3)"/>
+    <path d="M0 186C70 168 150 176 220 186 290 196 350 178 400 172" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".8" filter="url(#b1)"/>
+    <path d="M24 214C80 202 140 218 214 208M246 246C300 234 352 248 396 240M60 262C110 254 160 266 220 260" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round" filter="url(#b1)"/>
+    <g id="spk"></g>
+    <g id="near" filter="url(#b1)"></g>
+  </svg>
+  <svg id="hsvg" aria-hidden="true"></svg><div id="tip"></div>
+  <div id="itxt"><div class="eyebrow">calendario de adviento</div><h1 class="hand" id="ititle"><span class="write">Para mi mahita</span></h1></div>
+  <p id="ih" class="hand">toca para empezar ✦</p>
+</div>
+<div class="mound" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main id="app">
+  <header>
+    <div class="eyebrow">Adviento · 2026</div>
+    <h1 class="foil">Para mi mahita</h1>
+    <p class="sub">Un sobre cada día, hasta la Nochebuena.</p>
+    <div class="orn">✦</div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="cal">
+    <div class="tree-art" aria-hidden="true">
+      <svg viewBox="0 0 400 600" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="pine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#43815e"/><stop offset=".48" stop-color="#245a43"/><stop offset="1" stop-color="#123a38"/></linearGradient>
+          <linearGradient id="pineShade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#061e27" stop-opacity=".55"/><stop offset="1" stop-color="#061e27" stop-opacity="0"/></linearGradient>
+          <linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#523430"/><stop offset=".48" stop-color="#a96c4b"/><stop offset="1" stop-color="#523430"/></linearGradient>
+        </defs>
+        <ellipse cx="200" cy="555" rx="112" ry="15" fill="#dbe9ff" opacity=".22"/>
+        <path d="M200 12C190 42 180 64 165 91c12 1 23-3 34-12-15 30-38 57-68 82 19 0 37-7 54-20-21 37-51 68-91 100 24 0 46-9 68-25-23 42-56 77-104 118 32-2 62-16 91-37-22 45-53 84-87 123 41-3 79-21 114-47-19 38-43 71-72 101 38 0 71-15 96-38 25 23 58 38 96 38-29-30-53-63-72-101 35 26 73 44 114 47-34-39-65-78-87-123 29 21 59 35 91 37-48-41-81-76-104-118 22 16 44 25 68 25-40-32-70-63-91-100 17 13 35 20 54 20-30-25-53-52-68-82 11 9 22 13 34 12-15-27-25-49-35-79Z" fill="url(#pine)"/>
+        <path d="M200 12C190 42 180 64 165 91c12 1 23-3 34-12-15 30-38 57-68 82 19 0 37-7 54-20-21 37-51 68-91 100 24 0 46-9 68-25-23 42-56 77-104 118 32-2 62-16 91-37-22 45-53 84-87 123 41-3 79-21 114-47v-356Z" fill="url(#pineShade)" opacity=".22"/>
+        <g fill="none" stroke="#91b881" stroke-width="2.2" stroke-linecap="round" opacity=".42">
+          <path d="M166 90q14 6 30-10m-62 80q25 1 51-19m-91 100q31 0 68-25m-104 118q43-1 91-37m-87 123q52-3 114-47"/>
+          <path d="M175 110q-14 17-28 23m47-28q-8 15-24 27m-33 30q-16 15-34 20m64-10q-18 20-38 28m-51 26q-19 17-38 24m92-25q-23 25-47 34m-67 30q-23 22-43 31m106-38q-27 30-57 42"/>
+          <path d="M234 90q-14 6-30-10m62 80q-25 1-51-19m91 100q-31 0-68-25m104 118q-43-1-91-37m87 123q-52-3-114-47"/>
+          <path d="M225 110q14 17 28 23m-47-28q8 15 24 27m33 30q16 15 34 20m-64-10q18 20 38 28m51 26q19 17 38 24m-92-25q23 25 47 34m67 30q23 22 43 31m-106-38q27 30 57 42"/>
+        </g>
+        <path class="garland" d="M154 126q56 20 109 30m-137 35q72 20 173 24m-210 45q99 18 221 24m-267 48q118 20 292 21"/>
+        <g>
+          <circle class="bulb" cx="176" cy="132" r="3"/><circle class="bulb" cx="220" cy="144" r="3"/>
+          <circle class="bulb" cx="148" cy="193" r="3"/><circle class="bulb" cx="205" cy="207" r="3"/><circle class="bulb" cx="257" cy="213" r="3"/>
+          <circle class="bulb" cx="105" cy="258" r="3"/><circle class="bulb" cx="167" cy="269" r="3"/><circle class="bulb" cx="239" cy="274" r="3"/><circle class="bulb" cx="300" cy="274" r="3"/>
+          <circle class="bulb" cx="70" cy="322" r="3"/><circle class="bulb" cx="145" cy="335" r="3"/><circle class="bulb" cx="220" cy="339" r="3"/><circle class="bulb" cx="310" cy="344" r="3"/>
+        </g>
+        <path d="M184 445h32l7 68h-46Z" fill="url(#bark)"/>
+        <path d="M194 453v50m14-50v50" stroke="#e2aa79" stroke-opacity=".24" stroke-width="3"/>
+      </svg>
+    </div>
+  </div>
+</main>
+<div id="modal"><div class="letter" id="letter"></div></div>
+<button id="x">cerrar ✕</button>
+<div id="toast"></div>
+<audio id="song" src="cancion.mp3" loop></audio>
+
+<script>
+/* ================= ✏️ AQUÍ ESCRIBES TÚ =================
+   Cada día tiene: t (título), x (párrafos; <mark>…</mark> se subraya),
+   img (foto) o vid (video), cap (pie de foto), song:true (disco; audio/songTitle son opcionales).
+   Cambia los textos entre corchetes por recuerdos y detalles vuestros. */
+var COL=["#ff5a5a","#ffd36e","#6fe08f","#7ab8ff","#ff9ad0"];
+var D={
+ 1:{t:"Desde la primera vez que te vi",x:["Solo podía pensar en una cosa: <mark>destacabas sobre todas las demás</mark>.","Me llamaste la atención por lo guapa que eras. Aún me acuerdo de cómo me latía el corazón al mirarte fijamente a los ojos. ¡Qué suerte que aquel día nuestras historias empezaran a acercarse!"]},
+ 2:{t:"Me enamoré hablando contigo",x:["Me fui enamorando conversación a conversación: de lo espontánea que eres, de cómo nunca te callas y de esa forma tuya de convertir cualquier rato en algo divertido.","Y si empezaste a gustarme por lo guapa que eras, fue aquí cuando me enamoré de cómo eras."],img:"fotos/ojitos.jpg",cap:"Esos ojitos que me encantan"},
+ 3:{t:"Nuestro primer abrazo",x:["En la reunión de jóvenes los dos estábamos nerviosos. Yo llevaba la cabeza a mil, pensando demasiado cada cosa… y entonces llegó nuestro primer abrazo.","Por un momento, todo se quedó tranquilo. <mark>Después de tanto sobrepensar, estar entre tus brazos se sintió como estar en un lugar seguro.</mark>"],img:"fotos/abrazo.jpg",cap:"Nuestro primer abrazo"},
+ 4:{t:"Nuestro primer beso",x:["¡Qué vergüenza, con mis hermanas delante! En cuanto se despistaron, te pregunté: «¿te puedo besar?». Estaba tan nervioso que creo que nunca me habían temblado tanto las manos.","Ahora, cada vez que voy al Action, me acuerdo de todo esto y me pongo muy triste."],img:"fotos/action.jpg",cap:"Un momento que guardo conmigo"},
+ 5:{t:"Papita",x:["Lo de «papita» empezó con los vídeos que nos enviábamos por TikTok y terminó convirtiéndose en nuestra palabra secreta para decirnos «te amo» en público.","Me encanta que compartamos la misma neurona y que seamos igual de raritos."],img:"fotos/papita.jpg",cap:"Eres mi papota malvada"},
+ 6:{t:"Seis razones por las que me encantas",x:["Tu forma de ser, tan única.","Lo graciosa que eres.","Que contigo me siento muy feliz.","La manera en que te emocionas por las cosas.","Tus cachetitos, que me dan ganas de llenarte de besos.","Y que seas tú, incluso en los detalles que solo yo conozco."]},
+ 7:{t:"Tu risa",x:["Tu risa tiene ese sonido que reconocería entre mil personas. Cuando te escucho, se me olvidan los días grises y termino sonriendo también.","Me gusta especialmente cuando te ríes por alguna tontería que digo. Mi meta es hacerte sonreír siempre, mi bebé."]},
+ 8:{t:"Un recuerdo que todavía me da risa",x:["¿Te acuerdas de las noches de videollamada? Lo del dinosaurio o «el amiga me manche»… JAJAJAJAJA, casi nos meábamos de la risa.","Cada vez que me acuerdo, vuelvo a reírme. Me encantas, mi amor."]},
+ 9:{t:"Cupón: muchos besitos",x:["Canjeable para cuando nos volvamos a ver: <mark>besos ilimitados</mark>.","Prometo que no me voy a cansar de besarte, aunque estés mala y digas que me vas a enfermar."]},
+ 10:{t:"Lo que aprendí contigo",x:["Desde que te conozco, he aprendido a ser mejor niño. Cuando me preguntan por ti, siempre digo lo mismo: eres tan buena niña que me haces esforzarme para ser alguien que te merezca.","Gracias por darme esta oportunidad. Prometo que voy a seguir esforzándome para ser mejor cada día y que nunca te falte mi amor."]},
+ 11:{t:"Cuando mi cabeza no para",x:["Antes de estar contigo, mi cabeza podía convertir cualquier cosa en mil preguntas. A veces todavía me pasa.","Pero contigo he aprendido que puedo respirar, hablarlo y no cargar con todo solo. Tu manera de escucharme me recuerda que <mark>ya no estoy solo: ahora te tengo a ti</mark>."]},
+ 12:{t:"Nuestra canción",x:["Sé que «Into the Sun» es una de tus canciones preferidas. Tal vez sea un poco egoísta decir que ahora es nuestra canción, pero me emociona cuando me cuentas lo que te hace sentir.","Y para mí, tú eres eso: el sol que espero todos los días."],song:true,songTitle:"Into the Sun",audio:"song/Into the Sun.mp3"},
+ 13:{t:"Una pregunta para ti",x:["Estos días te he ido contando lo que me haces sentir; ahora quiero que me lo cuentes tú :)","<mark>¿Qué pensaste de mí la primera vez que me viste?</mark>"]},
+ 14:{t:"Nuestra fotito",x:["Ese día, mientras caminábamos, te vi tan guapa que quería hacernos muuuuchas fotitos.","Te veías preciosa y, te lo digo totalmente en serio, eres mucho más guapa en persona. Es que me encantas."],img:"fotos/byn.jpg",cap:"Tú tan guapa y yo con salud JASJASJAS"},
+ 15:{t:"Plan de cita",x:["Hay que terminar de ver el vídeo de Netflix de Franco Escamilla.","Nunca lo pudimos terminar y me quedé con muchas ganas."]},
+ 16:{t:"Paz",x:["Eso es lo que siento contigo: paz. No porque todo sea perfecto, sino porque puedo ser yo, bajar la guardia y compartir contigo hasta mis días raros.","Para mí, la paz es simplemente estar contigo."]},
+ 17:{t:"Las cositas que noto de ti",x:["Me fijo en cómo te obsesionas con las cosas que te gustan, en la pequita que tienes en la barbilla y en las carotas que pones para todo.","Puede que parezcan detalles pequeños o muy tontos, pero a mí me encanta descubrir cada día un poquito más de ti."]},
+ 18:{t:"Lo que deseo para ti",x:["Deseo que este año seas muy feliz, tengas muchas razones para reírte y estés rodeada de personas que te cuiden tan bonito como tú cuidas a los demás.","Y deseo poder estar cerquita para celebrar lo bueno y acompañarte en lo difícil. Recuerda que siempre te tengo en mis oraciones. Y si algún día sientes que te faltan amigas, lo que te va a sobrar es novio."]},
+ 19:{t:"Lo que quiero que nunca dudes",x:["Te amo, también en los días complicados.","Pase lo que pase, yo siempre estaré para ti.","No eres difícil de querer y tampoco tienes que ganarte mi cariño: ya lo tienes."]},
+ 20:{t:"para el próximo año",x:["No sé qué tiene Dios preparado para nosotros, pero sí tengo algo muy claro: aun en la dificultad, aun en la distancia y aun en los días raros, <mark>mi único deseo es que siempre estemos juntos</mark>."]},
+ 21:{t:"A tu yo de antes de conocerte",x:["Si pudiera viajar al pasado y hablar contigo antes de conocernos, te diría que eres una niña muy fuerte, que nunca te rindas y que sigas luchando como lo has hecho.","Un día vas a conocer a alguien que hará que las conversaciones se alarguen, que un abrazo te calme y que nunca más te sientas menos.","<mark>Eres una gran mujer, mahita <3</mark>"]},
+ 22:{t:"Tres cosas que me recuerdan a ti",x:["1. Escuchar BTS.","2. Ver vídeos de repostería.","3. Ver comida con muuucho picante."]},
+ 23:{t:"Gracias",x:["Gracias por cuidarme siempre y estar presente.","Gracias por escucharme y hacerme sentir acompañado.","Gracias por ser mi novia y hacerme tan, pero tan feliz.","<mark>Me haces bien, y quería que hoy lo supieras.</mark>"]},
+ 24:{t:"Lo mejor del año fue conocerte",x:["Si tuviera que elegir lo mejor de este año, elegiría haberte conocido. Desde el día 15, después de la Santa Cena, hasta tu cumpleaños, me alegra cada paso que nos ha traído hasta aquí.","Gracias por tus risas, tus abrazos, nuestras conversaciones y también por esos pequeños detalles que ya siento como nuestros. Me quedo con todas las cosas bonitas que hemos vivido y con todo lo que aún nos queda por vivir.","Quiero seguir eligiéndote, escuchándote y cuidando lo bonito que estamos construyendo. Esta Nochebuena voy a acordarme de lo afortunado que soy de compartirla contigo.","<mark>Lo mejor del año fue conocerte. Lo que más deseo es seguir creando recuerdos a tu lado.</mark>"],song:true,firma:"Con todo mi amor, [tu nombre] ♥"}
+};
+var AÑO=2026;
+var INICIALES="J y M"; // lo que aparece escrito dentro del corazón
+/* ======================================================== */
+var MES=["","diciembre"],real=new Date(),previewDay=0,previewValue=new URLSearchParams(location.search).get("preview");
+if(location.protocol==="file:"&&/^\d+$/.test(previewValue||"")){previewDay=parseInt(previewValue,10);if(previewDay<1||previewDay>24)previewDay=0}
+function unlocked(n){return real>=new Date(AÑO,11,n)}
+function hoyN(){if(real<new Date(AÑO,11,1))return 0;if(real>=new Date(AÑO,11,25))return 99;return real.getDate()}
+var leidos={};try{leidos=JSON.parse(localStorage.getItem("adv-leidos")||"{}")}catch(e){}
+function guardar(){try{localStorage.setItem("adv-leidos",JSON.stringify(leidos))}catch(e){}}
+var cal=document.getElementById("cal"),toastEl=document.getElementById("toast"),tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove("show")},2600)}
+function estado(n){return !unlocked(n)?"locked":leidos[n]?"read":"new"}
+function stats(){var a=Object.keys(leidos).length,d=Math.ceil((new Date(AÑO,11,24)-real)/864e5);
+  document.getElementById("stats").textContent=a+" de 24 abiertos"+(d>0?"  ·  faltan "+d+" días para Nochebuena":d===0?"  ·  hoy es Nochebuena":"")}
+function crearSobre(n,parent,estrella,regalo){
+  var c=document.createElement("button");c.className="cell"+(estrella?" topper":"")+(regalo?" gift":"")+(n===hoyN()?" today":"");c.dataset.s=estado(n);c.id="d"+n;
+  c.style.setProperty("--n",n);c.style.setProperty("--c",COL[n%5]);c.style.setProperty("--r",((n*37%7)-3)+"deg");c.setAttribute("aria-label","Sobre del día "+n+(n===24?", Nochebuena":""));
+  c.innerHTML=estrella?'<span class="star" aria-hidden="true">24</span>':regalo?'<span class="gift-wrap" aria-hidden="true"><span class="gift-bow"></span><span class="gift-lid"></span><span class="gift-box"></span><span class="gift-number">'+n+'</span></span>':'<div class="hangr"><div class="env"><div class="flap"></div><div class="seal">'+n+'</div></div></div>';
+  c.onclick=function(){abrir(n,c)};parent.appendChild(c)
+}
+var regalos=document.createElement("div");regalos.className="gift-row";cal.appendChild(regalos);
+for(var dia=1;dia<=5;dia++)crearSobre(dia,regalos,false,true);
+function fila(inicio,cantidad,ancho){var row=document.createElement("div");row.className="tree-row";row.style.setProperty("--w",ancho);cal.appendChild(row);for(var n=inicio;n<inicio+cantidad;n++)crearSobre(n,row,false,false)}
+fila(6,3,"58%");fila(9,4,"86%");
+fila(13,3,"92%");fila(16,3,"78%");
+fila(19,2,"62%");fila(21,3,"50%");
+var topper=document.createElement("div");topper.className="tree-topper";cal.appendChild(topper);crearSobre(24,topper,true,false);
+stats();
+function abrir(n,c){
+  var vistaPrevia=!unlocked(n)&&n===previewDay;
+  if(!unlocked(n)&&!vistaPrevia){c.classList.remove("nope");void c.offsetWidth;c.classList.add("nope");var f=n-hoyN();toast(f===1?"Todavía no, papita 🤍 se abre mañana":"Todavía no, papita 🤍 se abre en "+f+" días");return}
+  var d=D[n]||{t:"Día "+n,x:["✏️ Escribe aquí tu mensaje del día "+n+"."]},h="";
+  if(d.img)h='<div class="hang"><div class="ph"><img src="'+d.img+'" alt=""></div><span>'+(d.cap||"")+'</span></div>';
+  if(d.vid)h='<div class="hang"><div class="ph"><video src="'+d.vid+'" poster="'+(d.poster||"")+'" muted loop playsinline autoplay></video></div><span>'+(d.cap||"")+'</span></div>';
+  var track=d.songTitle||"Ponme un botón",i=1,b=d.x.map(function(t){return '<p style="--i:'+(i++)+'">'+t+'</p>'}).join("");
+  if(d.song)b+='<button class="disc" id="disc" aria-label="Poner la canción" style="--i:'+(i++)+'"></button><p class="hand" id="dtxt" style="--i:'+(i++)+';font-size:28px;text-align:center;line-height:1.1">toca el disco: «'+track+'»</p>';
+  if(d.firma)b+='<div class="sig" style="--i:'+(i++)+'">'+d.firma+'</div>';
+  document.getElementById("letter").innerHTML='<div class="l"><div class="dt" style="--i:0">'+n+' de '+MES[1]+(vistaPrevia?" · vista previa":"")+'</div>'+h+'<h2 style="--i:0">'+d.t+'</h2>'+b+'</div>';
+  var disc=document.getElementById("disc"),song=document.getElementById("song");
+  if(disc){song.src=d.audio||"cancion.mp3";disc.onclick=function(){var t=document.getElementById("dtxt");
+    if(song.paused){song.play().then(function(){disc.classList.add("play");t.textContent="♪ sonando…"}).catch(function(){t.textContent="no se pudo reproducir «"+track+"»"})}
+    else{song.pause();disc.classList.remove("play");t.textContent="toca el disco: «"+track+"»"}}}
+  document.getElementById("modal").classList.add("show");document.body.classList.add("lock");
+  document.getElementById("letter").scrollTop=0;
+  if(!vistaPrevia){leidos[n]=1;guardar();c.dataset.s="read";stats()}
+  for(var k=0;k<(n===24?40:12);k++)setTimeout(function(){heart(14+Math.random()*24,5+Math.random()*4,Math.random()*100)},k*140);
+}
+function cerrar(){document.getElementById("modal").classList.remove("show");document.body.classList.remove("lock");var s=document.getElementById("song");s.pause();document.getElementById("letter").innerHTML=""}
+document.getElementById("x").onclick=cerrar;
+document.getElementById("modal").onclick=function(e){if(e.target===this)cerrar()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")cerrar()});
+function heart(s,d,x){var h=document.createElement("span");h.className="fh";h.textContent="♥";h.style.cssText="left:"+x+"%;font-size:"+s+"px;animation-duration:"+d+"s";document.getElementById("hearts").appendChild(h);setTimeout(function(){h.remove()},d*1000)}
+setInterval(function(){heart(10+Math.random()*16,10+Math.random()*6,Math.random()*100)},2600);
+(function(){var L=document.getElementById("lights"),W=innerWidth,N=Math.max(4,Math.round(W/110)),w=W/N,d="M0 8",bulbs="";
+  for(var i=0;i<N;i++){var x0=i*w,sag=26;d+=" Q"+(x0+w/2)+" "+(8+sag*2)+" "+(x0+w)+" 8";
+    for(var t=.2;t<1;t+=.3){var y=(1-t)*(1-t)*8+2*(1-t)*t*(8+sag*2)+t*t*8;bulbs+='<i style="--c:'+COL[(i*3+Math.round(t*3))%5]+';left:'+(x0+t*w)+'px;top:'+(y+2)+'px;animation-delay:'+((i+t*5)%3).toFixed(1)+'s"></i>'}}
+  L.innerHTML='<svg width="'+W+'" height="64"><path d="'+d+'"/></svg>'+bulbs})();
+
+/* ===== intro: paisaje nevado y corazón dibujado en la nieve ===== */
+var intro=document.getElementById("intro"),sc=document.getElementById("snow"),sx=sc.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),W,H,SP=[],ST=[],introOn=true,started=0;
+function fit(){W=innerWidth;H=innerHeight;sc.width=W*dpr;sc.height=H*dpr;sx.setTransform(dpr,0,0,dpr,0,0)}
+fit();addEventListener("resize",fit);
+var i;
+for(i=0;i<90;i++)ST.push({x:Math.random()*W,y:Math.random()*H*.55,r:Math.random()<.15?1.9:.6+Math.random()*.8,ph:Math.random()*9});
+function loop(ts){var t=ts/1000,i;sx.clearRect(0,0,W,H);sx.fillStyle="#fff";
+  if(introOn)for(i=0;i<ST.length;i++){var s=ST[i];sx.globalAlpha=.25+.75*Math.abs(Math.sin(t*1.3+s.ph));sx.beginPath();sx.arc(s.x,s.y,s.r,0,6.283);sx.fill()}
+  for(i=SP.length-1;i>=0;i--){var p=SP[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l--;if(p.l<=0){SP.splice(i,1);continue}
+    sx.globalAlpha=p.l/50;sx.fillStyle=p.c;sx.beginPath();sx.arc(p.x,p.y,p.r,0,6.283);sx.fill();sx.fillStyle="#fff"}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tier(x,t,w,h,r){var b=t+h,j=function(m){return(r()-.5)*w*m},d="M"+x+" "+t+" Q"+(x-w*.3+j(.2))+" "+(t+h*.5)+" "+(x-w)+" "+(b+h*.1),sx=x-w,n=4;
+  for(var i=1;i<=n;i++){var nx=x-w+2*w*i/n;d+=" Q"+(sx+(nx-sx)/2+j(.1))+" "+(b-h*.16+j(.1))+" "+nx+" "+(b+(i==n?h*.1:j(.12)));sx=nx}
+  return d+" Q"+(x+w*.3+j(.2))+" "+(t+h*.5)+" "+x+" "+t+"Z"}
+function fir(x,y,H,col,seed){var r=rng(seed),h="",n=5,i,tp;
+  h+='<rect x="'+(x-H*.025)+'" y="'+(y-H*.1)+'" width="'+H*.05+'" height="'+H*.14+'" fill="#2a1a2e"/>';
+  for(i=n-1;i>=0;i--){tp=y-H+i*H*.17;var w=H*(.16+.06*i),th=H*.32;
+    h+='<path d="'+tier(x,tp,w,th,r)+'" fill="'+col+'"/>';
+    h+='<path d="'+tier(x+(r()-.5)*w*.1,tp+th*.02,w*.7,th*.55,r)+'" fill="#eef3ff" opacity=".93"/>'}
+  return h}
+function grove(id,list,col,seed){var h="";list.forEach(function(q,k){h+=fir(q[0],q[1],q[2],col,seed+k*7)});document.getElementById(id).innerHTML=h}
+grove("far",[[118,119,14],[132,116,18],[146,113,13],[310,115,16],[326,112,12],[346,108,17],[372,104,13]],"#3b4488",11);
+grove("mid",[[10,152,36],[34,143,42],[60,138,30],[86,140,37],[106,143,26],[262,142,22],[286,138,27],[304,134,31],[332,129,39],[360,125,45],[385,126,34]],"#17305a",3);
+grove("near",[[10,236,118],[396,226,100]],"#0f2347",21);
+var sp="",q2=rng(5);for(var m=0;m<26;m++)sp+='<circle class="spk" cx="'+(q2()*400).toFixed(0)+'" cy="'+(195+q2()*100).toFixed(0)+'" r="'+(.5+q2()*.9).toFixed(1)+'" fill="#fff" style="animation-delay:'+(q2()*3).toFixed(1)+'s"/>';
+document.getElementById("spk").innerHTML=sp;
+
+function begin(e){
+  if(started)return;started=1;
+  var sv=Math.max(W/400,Math.max(H*.62,W*.55)/300),R=120*sv,k=Math.min(W*.5/32,.78*R/22.8,9),wd=34*k,x=W/2,y=H-R/2-3.4*k+4;
+  
+  document.getElementById("ih").style.display="none";
+  var pts=[],i,t;for(i=0;i<=120;i++){t=i/120*6.2832;var sn=Math.sin(t);
+    pts.push((x+16*sn*sn*sn*k).toFixed(1)+" "+(y-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*k*.78+k*1.5).toFixed(1))}
+  var d="M"+pts.join(" L"),svg=document.getElementById("hsvg"),NS_="http://www.w3.org/2000/svg",ps=[];
+  [["#ffffff",17,.95],["#9fb0dd",10,1],["#6f84c4",4,.9]].forEach(function(q){var p=document.createElementNS(NS_,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke",q[0]);p.setAttribute("stroke-width",q[1]);p.setAttribute("stroke-opacity",q[2]);p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");svg.appendChild(p);ps.push(p)});
+  var fill=document.createElementNS(NS_,"path");fill.setAttribute("d",d);fill.setAttribute("fill","rgba(255,143,171,0)");fill.style.transition="fill 1.6s";svg.insertBefore(fill,ps[0]);
+  var L=ps[1].getTotalLength(),tip=document.getElementById("tip"),t0=performance.now(),DUR=3000;
+  ps.forEach(function(p){p.style.strokeDasharray=L;p.style.strokeDashoffset=L});tip.style.opacity=1;
+  (function step(now){var u=Math.min(1,(now-t0)/DUR),e2=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    ps.forEach(function(p){p.style.strokeDashoffset=L*(1-e2)});
+    var pt=ps[1].getPointAtLength(L*e2);tip.style.left=pt.x+"px";tip.style.top=pt.y+"px";
+    for(var j=0;j<2;j++)SP.push({x:pt.x,y:pt.y,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.4,l:50,r:1+Math.random()*1.8,c:Math.random()<.5?"#fff":"#ffc2d1"});
+    if(u<1)requestAnimationFrame(step);
+    else{tip.style.opacity=0;svg.classList.add("done");fill.setAttribute("fill","rgba(255,143,171,.28)");
+      for(var j=0;j<14;j++)setTimeout(function(){heart(14+Math.random()*22,5+Math.random()*3,x/W*100+(Math.random()-.5)*30)},j*160);
+      var ini=document.createElement("div");ini.id="ini";ini.textContent=INICIALES;ini.style.cssText="left:"+x+"px;top:"+(y+k*.3)+"px;font-size:"+(k*5)+"px";intro.appendChild(ini);
+      setTimeout(function(){document.getElementById("itxt").classList.add("on")},400);
+      setTimeout(function(){intro.classList.add("gone");document.body.classList.remove("lock");document.body.classList.add("ready");introOn=false;
+        setTimeout(function(){var el=document.getElementById("d"+Math.min(hoyN(),24));if(hoyN()>0&&el)el.scrollIntoView({block:"center",behavior:"smooth"})},2200)},4600)}
+  })(t0)}
+intro.addEventListener("pointerdown",begin);
+document.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")begin()});
+</script>
+</body>
+</html>
